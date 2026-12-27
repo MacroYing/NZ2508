@@ -15,11 +15,6 @@
     "deploy": "deno -Ar https://host.retiehe.com/cli deploy",
     "build:assets": "python3 scripts/build-logo.py && python3 scripts/build-emoji.py && python3 scripts/build-fonts.py"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
-  },
   "dependencies": {
     "dompurify": "^3.3.1",
     "marked": "^17.0.1"
