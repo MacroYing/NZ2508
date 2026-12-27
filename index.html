@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>2027 新年留言墙 - NZ2508</title>
+    <meta
+      name="description"
+      content="宁海中学 2025 级 8 班的新年留言墙：写下你的 2027 新年祝福，和同学互相点赞、回复。"
+    />
+    <meta name="theme-color" content="#fff7eb" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:title" content="2027 新年留言墙 - NZ2508" />
+    <meta property="og:description" content="雪落窗外，灯火可亲。写下你的 2027 新年祝福。" />
+    <meta property="og:image" content="/logo/og-cover.png" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/logo/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/logo/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/logo/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/logo/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/sarasa-sc-regular-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/sarasa-sc-bold-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/sarasa.css" />
+    <script>
+      // Apply the saved theme before first paint so there is no light flash in dark mode.
+      (function () {
+        try {
+          var saved = localStorage.getItem('nz2508-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved;
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.dataset.theme = 'dark';
+          }
+        } catch (error) {
+          /* Private mode / disabled storage: fall back to the light theme. */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#top">跳到主要内容</a>
+
+    <header class="nav" id="nav">
+      <div class="nav__blur" aria-hidden="true"></div>
+      <div class="nav__inner shell">
+        <a class="brand" href="#top" aria-label="NZ2508 班徽，回到页面顶部">
+          <img
+            class="brand__badge"
+            src="/logo/badge-nav.webp"
+            width="279"
+            height="160"
+            alt="NZ2508 班徽"
+            decoding="async"
+          />
+          <span class="brand__wordmark" aria-hidden="true">NZ2508</span>
+          <span class="brand__streak" aria-hidden="true">
+            <span class="brand__streak-icon" data-icon="fire"></span>
+            <span class="brand__streak-count">2027</span>
+          </span>
+        </a>
+        <div class="nav__title-wrap" id="navTitleWrap" aria-hidden="true">
+          <span class="nav__title" id="navTitle">留言墙</span>
+        </div>
+        <button
+          class="theme-toggle"
+          id="themeToggle"
+          type="button"
+          aria-label="切换到暗色模式"
+          title="切换亮色 / 暗色模式"
+        ></button>
+      </div>
+    </header>
+
+    <main id="top">
+      <header class="hero" aria-labelledby="pageTitle">
+        <div class="hero__inner shell">
+          <div class="hero__copy">
+            <h1 class="hero__title" id="pageTitle">留言墙</h1>
+            <p class="hero__subtitle" id="heroSubtitle">NZ2508 - 2027</p>
+            <p class="hero__lead">雪落窗外，灯火可亲。写下一句新年祝福，让它被收藏在这面墙上。</p>
+          </div>
+          <span class="hero__year-mark" aria-hidden="true">2027</span>
+        </div>
+      </header>
+
+      <section class="compose" aria-label="提交新年留言">
+        <div class="compose__inner shell">
+          <div class="quest">
+            <div class="quest__main">
+              <span class="quest__badge">
+                <span data-icon="sparkleFilled" aria-hidden="true"></span>
+                新年任务
+              </span>
+              <p class="quest__title">写下你的 2027 新年祝福</p>
+              <p class="quest__sub">选择身份，留下一句话，还能给同学点赞和回复。</p>
+            </div>
+            <div class="quest__cta">
+              <button class="btn btn--primary btn--cta" id="openSubmitBtn" type="button">
+                <span class="btn__icon btn__icon--left" data-icon="edit" aria-hidden="true"></span>
+                <span>提交新年留言</span>
+                <span class="btn__icon btn__icon--right" data-icon="arrowRight" aria-hidden="true"></span>
+              </button>
+              <p class="compose__note">
+                <span data-icon="checkCircle" aria-hidden="true"></span>
+                三步完成 · 支持 Markdown · 可点赞与回复
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wall shell" id="wall" aria-labelledby="wallHeading">
+        <div class="wall__panel">
+          <header class="wall__head">
+            <div class="wall__intro">
+              <p class="eyebrow">
+                <span class="eyebrow__icon" data-icon="chat" aria-hidden="true"></span>
+                留言墙
+              </p>
+              <h2 class="wall__title" id="wallHeading">把祝福留在这里</h2>
+            </div>
+            <p class="wall__count" id="wallCount" role="status" aria-live="polite">正在读取留言…</p>
+          </header>
+
+          <div class="wall__tools">
+            <div class="wall-search">
+              <label class="sr-only" for="wallSearch">搜索留言内容或留言者</label>
+              <span class="wall-search__icon" data-icon="search" aria-hidden="true"></span>
+              <input
+                class="wall-search__input"
+                id="wallSearch"
+                type="search"
+                placeholder="搜索留言内容或留言者"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="search"
+              />
+              <button
+                class="wall-search__clear"
+                id="wallSearchClear"
+                type="button"
+                aria-label="清空搜索"
+                title="清空搜索"
+                hidden
+              >
+                <span data-icon="close" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="sort-tabs" role="group" aria-label="留言排序方式">
+              <button class="sort-tab" type="button" data-sort="newest" aria-pressed="true">按最新</button>
+              <button class="sort-tab" type="button" data-sort="oldest" aria-pressed="false">按最旧</button>
+              <button class="sort-tab" type="button" data-sort="hot" aria-pressed="false">按热度</button>
+            </div>
+          </div>
+
+          <div class="wall__list" id="wallList" role="list" aria-live="polite" aria-busy="true">
+            <div class="wall-inline-loading">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>正在读取留言…</span>
+            </div>
+          </div>
+          <div class="wall__state" id="wallState" hidden></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner shell">
+        <p class="footer__desc">静态前端与三套云函数协作，分片字体和苹果表情都按需加载，留言、点赞、回复与搜索全部由浏览器实时完成。</p>
+        <p class="footer__copy">Copyright ©NZ2508, 2025-2027</p>
+      </div>
+    </footer>
+
+    <div class="toast-root" id="toastRoot" role="region" aria-live="polite" aria-label="操作提示"></div>
+
+    <div class="sheet-layer" id="sheetLayer" hidden>
+      <div class="sheet__scrim" data-dismiss-sheet aria-hidden="true"></div>
+      <section
+        class="sheet"
+        id="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sheetLabel"
+        tabindex="-1"
+      >
+        <div class="sheet__handle" aria-hidden="true"></div>
+        <header class="sheet__header">
+          <div class="sheet__heading">
+            <p class="sheet__eyebrow">NZ2508 · 2027</p>
+            <h2 class="sheet__label" id="sheetLabel">新年留言</h2>
+          </div>
+          <button class="sheet__close" id="sheetClose" type="button" aria-label="关闭"></button>
+        </header>
+        <div class="sheet__body" id="sheetBody"></div>
+      </section>
+    </div>
+
+    <noscript>
+      <div class="noscript">这个留言墙需要启用 JavaScript 才能读取留言和提交新年祝福。</div>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

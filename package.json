@@ -1,0 +1,34 @@
+{
+  "name": "nz2508-new-year-wall",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "宁海中学 2025 级 8 班 · 2027 新年留言墙",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "start": "node server/local-server.mjs",
+    "fonts": "python3 scripts/build-fonts.py",
+    "emoji": "python3 scripts/build-emoji.py",
+    "dev:api": "node server/local-server.mjs --api-only --port 8787",
+    "deploy": "deno -Ar https://host.retiehe.com/cli deploy",
+    "build:assets": "python3 scripts/build-logo.py && python3 scripts/build-emoji.py && python3 scripts/build-fonts.py"
+  },
+  "dependencies": {
+    "dompurify": "^3.3.1",
+    "marked": "^17.0.1"
+  },
+  "devDependencies": {
+    "@fluentui/svg-icons": "^1.1.348",
+    "emoji-datasource-apple": "^16.0.0",
+    "vite": "^7.3.0"
+  },
+  "license": "CC-BY-NC-4.0",
+  "packageManager": "pnpm@11.28.5",
+  "homepage": "https://nz2508.macroying.cn",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MacroYing/NZ2508.git"
+  }
+}

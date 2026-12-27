@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+shots/
+tests/__pycache__/
+__pycache__/
+*.pyc
+qa/
+/data/
+.pnpm-store/
