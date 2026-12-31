@@ -1,0 +1,58 @@
+name: Probe Retinbox file list
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch remote content hashes
+        env:
+          RTH_API_KEY: ${{ secrets.RTH_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.parse, urllib.error
+
+          key = os.environ['RTH_API_KEY']
+          UA = 'Mozilla/5.0 (win32) RTHHostHelper/6.2.2'
+
+          def request(url, header_key=False):
+              headers = {'User-Agent': UA, 'Accept': 'application/json', 'Accept-Language': 'zh-CN'}
+              if header_key:
+                  headers['Authorization'] = 'Bearer ' + key
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode('utf-8'))
+
+          username = request('https://api.retiehe.com/backend/api-key-v2/verification?key=' + urllib.parse.quote(key))['username']
+          print('username okay')
+          last = None
+          data = None
+          for base in ('https://api-overseas.retiehe.com/backend', 'https://api-eo.retiehe.com/backend', 'https://api.retiehe.com/backend'):
+              try:
+                  data = request(base + '/host/site/content?domain=' + urllib.parse.quote('nz2508.macroying.cn') + '&username=' + urllib.parse.quote(username), True)
+                  print('host endpoint:', base)
+                  break
+              except Exception as exc:
+                  last = exc
+                  print('endpoint failed:', base, exc)
+          if data is None:
+              raise SystemExit('all endpoints failed: ' + str(last))
+          hashes = data.get('hashes') if isinstance(data, dict) else None
+          if not isinstance(hashes, dict):
+              print(json.dumps(data, ensure_ascii=False)[:2000])
+              raise SystemExit('unexpected content response')
+          with open('rth-site-content.json', 'w', encoding='utf-8') as f:
+              json.dump(hashes, f, ensure_ascii=False, indent=1)
+          print('files:', len(hashes))
+          for path in sorted(hashes):
+              print(path)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rth-site-content
+          path: rth-site-content.json
