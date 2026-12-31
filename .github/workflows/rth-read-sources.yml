@@ -71,24 +71,24 @@ jobs:
               'private/share-image.js',
           ]
           php = """<?php
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store, max-age=0');
-$want = '__TOKEN_HASH__';
-$got = isset($_SERVER['HTTP_X_SYNC_TOKEN']) ? hash('sha256', $_SERVER['HTTP_X_SYNC_TOKEN']) : '';
-if (!hash_equals($want, $got)) { http_response_code(403); echo '{}'; exit; }
-$paths = __PATHS__;
-$out = array();
-foreach ($paths as $p) {
-  $out[$p] = is_file($p) ? base64_encode(file_get_contents($p)) : null;
-}
-$dataFiles = array();
-if (is_dir('data')) {
-  foreach (scandir('data') as $f) {
-    if ($f !== '.' && $f !== '..' && is_file('data/' . $f)) { $dataFiles[] = $f; }
-  }
-}
-echo json_encode(array('ok' => true, 'files' => $out, 'dataFiles' => $dataFiles));
-"""
+          header('Content-Type: application/json; charset=utf-8');
+          header('Cache-Control: no-store, max-age=0');
+          $want = '__TOKEN_HASH__';
+          $got = isset($_SERVER['HTTP_X_SYNC_TOKEN']) ? hash('sha256', $_SERVER['HTTP_X_SYNC_TOKEN']) : '';
+          if (!hash_equals($want, $got)) { http_response_code(403); echo '{}'; exit; }
+          $paths = __PATHS__;
+          $out = array();
+          foreach ($paths as $p) {
+            $out[$p] = is_file($p) ? base64_encode(file_get_contents($p)) : null;
+          }
+          $dataFiles = array();
+          if (is_dir('data')) {
+            foreach (scandir('data') as $f) {
+              if ($f !== '.' && $f !== '..' && is_file('data/' . $f)) { $dataFiles[] = $f; }
+            }
+          }
+          echo json_encode(array('ok' => true, 'files' => $out, 'dataFiles' => $dataFiles));
+          """
           php = php.replace('__TOKEN_HASH__', token_hash).replace('__PATHS__', json.dumps(files))
           result = api(
               base + '/host/site/changes',
