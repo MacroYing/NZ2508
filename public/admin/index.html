@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>留言管理 - NZ2508</title>
+    <meta name="description" content="NZ2508 留言墙管理员页面：查看、搜索并处理所有留言与回复。" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#fff7eb" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/logo/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/logo/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/logo/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/logo/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/sarasa-sc-regular-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/sarasa-sc-bold-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/sarasa.css" />
+    <script>
+      // Apply the saved theme before first paint so there is no light flash in dark mode.
+      (function () {
+        try {
+          var saved = localStorage.getItem('nz2508-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved;
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.dataset.theme = 'dark';
+          }
+        } catch (error) {
+          /* Private mode / disabled storage: fall back to the light theme. */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/shared/theme.css" />
+    <link rel="stylesheet" href="/shared/lingokit-ui.css" />
+    <link rel="stylesheet" href="/shared/nav.css" />
+    <link rel="stylesheet" href="/admin/admin.css" />
+    <script type="module" src="/shared/nav.js"></script>
+    <script type="module">
+      import('/admin/admin-main.js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#top">跳到主要内容</a>
+
+    <header class="nav" id="nav">
+      <div class="nav__blur" aria-hidden="true">
+        <div class="nav__blur-band nav__blur-band--4"></div>
+      </div>
+      <div class="nav__inner shell">
+        <a class="brand" href="/" aria-label="NZ2508 班徽，返回留言墙">
+          <img
+            class="brand__badge"
+            src="/logo/badge-nav.webp"
+            width="279"
+            height="160"
+            alt="NZ2508 班徽"
+            decoding="async"
+          />
+          <span class="brand__wordmark" aria-hidden="true">NZ2508</span>
+        </a>
+        <nav class="nav__tabs" aria-label="页面切换">
+          <a class="nav__tab" href="/">留言墙</a>
+          <a class="nav__tab" href="/private/">悄悄话</a>
+        </nav>
+        <div class="nav__actions">
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="切换到暗色模式"
+            title="切换亮色 / 暗色模式"
+          >
+            <span class="theme-toggle__face theme-toggle__face--sun" data-icon="sun" aria-hidden="true"></span>
+            <span class="theme-toggle__face theme-toggle__face--moon" data-icon="moon" aria-hidden="true"></span>
+          </button>
+          <button
+            class="nav__menu-btn"
+            id="navMenuBtn"
+            type="button"
+            aria-label="打开导航菜单"
+            aria-expanded="false"
+            aria-controls="navMobileMenu"
+          >
+            <span class="nav__menu-line" aria-hidden="true"></span>
+            <span class="nav__menu-line" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div class="nav__mobile" id="navMobileMenu">
+        <nav class="nav__mobile-nav" aria-label="页面切换">
+          <a class="nav__mobile-link" href="/">留言墙</a>
+          <a class="nav__mobile-link" href="/private/">悄悄话</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <header class="hero hero--admin" aria-labelledby="pageTitle">
+        <div class="hero__inner shell">
+          <div class="hero__copy">
+            <p class="eyebrow">
+              <span class="eyebrow__icon" data-icon="shield" aria-hidden="true"></span>
+              管理员
+            </p>
+            <h1 class="hero__title" id="pageTitle">留言管理</h1>
+            <p class="hero__subtitle" id="heroSubtitle">NZ2508 · 2027</p>
+            <p class="hero__lead">在这里查看、搜索并处理留言墙上的每一条留言与回复，删除后无法恢复。</p>
+          </div>
+          <span class="hero__year-mark" aria-hidden="true">ADMIN</span>
+        </div>
+      </header>
+
+      <section class="admin-login shell" id="loginView" aria-labelledby="loginTitle" hidden>
+        <div class="adm-login">
+          <span class="adm-badge">
+            <span data-icon="lock" aria-hidden="true"></span>
+            管理员登录
+          </span>
+          <h2 class="adm-login__title" id="loginTitle">输入管理密码</h2>
+          <p class="adm-login__sub">只有知道管理密码的人才能查看和处理留言。密码由部署环境的 Secret 注入，不会出现在公开仓库中。</p>
+          <form class="adm-login__form" id="loginForm" novalidate>
+            <div class="adm-field">
+              <label class="sr-only" for="adminPassword">管理密码</label>
+              <span class="adm-field__icon" data-icon="lock" aria-hidden="true"></span>
+              <input
+                class="adm-input"
+                id="adminPassword"
+                name="password"
+                type="password"
+                placeholder="管理密码"
+                autocomplete="current-password"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="go"
+                required
+              />
+            </div>
+            <p class="adm-form-error" id="loginError" role="alert" hidden></p>
+            <button class="btn btn--primary btn--cta" id="loginSubmit" type="submit">
+              <span class="btn__icon btn__icon--left" data-icon="shield" aria-hidden="true"></span>
+              <span>进入管理台</span>
+              <span class="btn__icon btn__icon--right" data-icon="arrowRight" aria-hidden="true"></span>
+            </button>
+          </form>
+          <p class="adm-login__note">
+            <span data-icon="checkCircle" aria-hidden="true"></span>
+            登录状态会保存在浏览器 Cookie 中，12 小时内重新打开页面无需再次登录
+          </p>
+        </div>
+      </section>
+
+      <section class="admin-dash shell" id="dashView" aria-label="留言管理台" hidden>
+        <div class="adm-stats" aria-label="留言数据概览">
+          <div class="adm-stat">
+            <span class="adm-stat__icon" data-icon="chat" aria-hidden="true"></span>
+            <div class="adm-stat__body">
+              <p class="adm-stat__value" id="statMessages">0</p>
+              <p class="adm-stat__label">留言总数</p>
+            </div>
+          </div>
+          <div class="adm-stat adm-stat--student">
+            <span class="adm-stat__icon" data-icon="reply" aria-hidden="true"></span>
+            <div class="adm-stat__body">
+              <p class="adm-stat__value" id="statReplies">0</p>
+              <p class="adm-stat__label">回复总数</p>
+            </div>
+          </div>
+          <div class="adm-stat">
+            <span class="adm-stat__icon" data-icon="heart" aria-hidden="true"></span>
+            <div class="adm-stat__body">
+              <p class="adm-stat__value" id="statLikes">0</p>
+              <p class="adm-stat__label">收到点赞</p>
+            </div>
+          </div>
+          <div class="adm-stat adm-stat--gold">
+            <span class="adm-stat__icon" data-icon="clock" aria-hidden="true"></span>
+            <div class="adm-stat__body">
+              <p class="adm-stat__value" id="statUpdated">--</p>
+              <p class="adm-stat__label">最近更新</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-panel">
+          <header class="adm-head">
+            <div class="adm-head__intro">
+              <p class="eyebrow">
+                <span class="eyebrow__icon" data-icon="chat" aria-hidden="true"></span>
+                留言管理
+              </p>
+              <h2 class="adm-title">全部留言</h2>
+            </div>
+            <div class="adm-head__actions">
+              <a class="btn btn--secondary btn--small" href="/">
+                <span class="btn__icon" data-icon="link" aria-hidden="true"></span>
+                <span>查看留言墙</span>
+              </a>
+              <button class="btn btn--secondary btn--small" id="refreshBtn" type="button">
+                <span class="btn__icon" data-icon="refresh" aria-hidden="true"></span>
+                <span>刷新</span>
+              </button>
+              <button class="btn btn--secondary btn--small" id="logoutBtn" type="button">
+                <span class="btn__icon" data-icon="lock" aria-hidden="true"></span>
+                <span>退出登录</span>
+              </button>
+            </div>
+          </header>
+
+          <p class="adm-count" id="adminCount" role="status" aria-live="polite">正在读取留言…</p>
+
+          <div class="adm-tools">
+            <div class="wall-search">
+              <label class="sr-only" for="adminSearch">搜索留言内容、留言者或回复</label>
+              <span class="wall-search__icon" data-icon="search" aria-hidden="true"></span>
+              <input
+                class="wall-search__input"
+                id="adminSearch"
+                type="search"
+                placeholder="搜索留言内容、留言者或回复"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="search"
+              />
+              <button
+                class="wall-search__clear"
+                id="adminSearchClear"
+                type="button"
+                aria-label="清空搜索"
+                title="清空搜索"
+                hidden
+              >
+                <span data-icon="close" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="adm-filter-row">
+              <div class="sort-tabs" role="group" aria-label="按身份筛选留言" id="roleTabs">
+                <button class="sort-tab" type="button" data-role="all" aria-pressed="true">全部</button>
+                <button class="sort-tab" type="button" data-role="student" aria-pressed="false">学生</button>
+                <button class="sort-tab" type="button" data-role="teacher" aria-pressed="false">老师</button>
+                <button class="sort-tab" type="button" data-role="guest" aria-pressed="false">客串</button>
+              </div>
+              <div class="sort-tabs" role="group" aria-label="留言排序方式" id="sortTabs">
+                <button class="sort-tab" type="button" data-sort="newest" aria-pressed="true">按最新</button>
+                <button class="sort-tab" type="button" data-sort="oldest" aria-pressed="false">按最旧</button>
+                <button class="sort-tab" type="button" data-sort="hot" aria-pressed="false">按热度</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="adm-list" id="adminList" role="list" aria-live="polite" aria-busy="true"></div>
+          <div class="adm-state" id="adminState" hidden></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner shell">
+        <p class="footer__desc">登录状态保存在浏览器 Cookie 中，12 小时内有效；在公共设备使用后请记得退出登录。删除留言、删除回复和发布回复都会立即写入留言墙。</p>
+        <p class="footer__copy">Copyright ©NZ2508, 2025-2027</p>
+      </div>
+    </footer>
+
+    <div class="adm-toast-root" id="toastRoot" role="region" aria-live="polite" aria-label="操作提示"></div>
+
+    <div class="adm-modal-layer" id="confirmLayer" hidden>
+      <div class="adm-modal__scrim" id="confirmScrim" aria-hidden="true"></div>
+      <section
+        class="adm-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirmTitle"
+        aria-describedby="confirmText"
+      >
+        <span class="adm-modal__icon" id="confirmIcon" aria-hidden="true"></span>
+        <h2 class="adm-modal__title" id="confirmTitle">确认操作</h2>
+        <p class="adm-modal__text" id="confirmText"></p>
+        <div class="adm-modal__actions">
+          <button class="btn btn--secondary" id="confirmCancel" type="button">取消</button>
+          <button class="btn btn--primary" id="confirmOk" type="button">确认</button>
+        </div>
+      </section>
+    </div>
+
+    <noscript>
+      <div class="noscript">这个管理页面需要启用 JavaScript 才能读取和处理留言。</div>
+    </noscript>
+  </body>
+</html>

@@ -6340,3 +6340,130 @@ html[data-theme='dark'] .hero__year-mark {
     line-height: 1.8;
   }
 }
+
+/* ===== 补丁：输入文字对比度 / 焦点框 / 圆角 ===== */
+/* 1) 输入框内文字直接使用原生渲染，避免 emoji 镜像层造成的白底白字、黑底黑字 */
+.emoji-native,
+input.emoji-native,
+textarea.emoji-native {
+  color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink) !important;
+  caret-color: var(--ink) !important;
+}
+.emoji-native::placeholder,
+input.emoji-native::placeholder,
+textarea.emoji-native::placeholder {
+  color: var(--muted) !important;
+  -webkit-text-fill-color: var(--muted) !important;
+  opacity: 1 !important;
+}
+/* 2) 去掉输入框聚焦时多余的描边与阴影方框 */
+.text-input,
+.md-input,
+.md-editor,
+.emoji-field,
+.md-editor__surface,
+.md-editor__edit {
+  outline: none !important;
+}
+.emoji-field:focus-within,
+.md-editor:focus-within,
+.md-editor__surface:focus-within,
+.md-editor__edit:focus-within {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.text-input:focus,
+.text-input:focus-visible,
+.md-input:focus,
+.md-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* 3) 聚焦时只做轻微描边变化，不额外加框 */
+.emoji-field:focus-within,
+.field:focus-within,
+.md-editor:focus-within,
+.md-editor__surface:focus-within,
+.md-editor__edit:focus-within {
+  border-color: var(--line-strong) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.text-input:focus,
+.text-input:focus-visible,
+.md-input:focus,
+.md-input:focus-visible {
+  border-color: var(--line-strong) !important;
+}
+/* 4) 留言者名称输入框统一为圆角矩形 */
+.field[data-field="name"] .emoji-field,
+.emoji-field,
+.field[data-field="name"] .text-input,
+.text-input {
+  border-radius: 14px !important;
+}
+.field[data-field="name"] .text-input,
+.text-input {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+}
+/* 5) 苹果风格表情雪碧图 */
+.emoji {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.2em;
+  background-color: transparent;
+  background-image: url("/emoji/emoji-sprite.webp") !important;
+  background-repeat: no-repeat !important;
+  background-size: 6400% 6400% !important;
+  background-position: var(--emoji-x, 0%) var(--emoji-y, 0%) !important;
+}
+/* 6) 输入框不再使用 emoji 镜像层（原生文字已可见），避免重复渲染与无用请求 */
+.emoji-field__mirror,
+.md-mirror {
+  display: none !important;
+}
+/* 7) 留言表单：输入框统一为单层圆角矩形，去掉内层重复边框 */
+.emoji-field .text-input,
+.emoji-field .emoji-field__input {
+  border: 0 !important;
+  border-radius: inherit !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.md-editor {
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 16px !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  padding: 0 !important;
+}
+.md-editor__surface,
+.md-editor__edit {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.md-editor .md-toolbar,
+.md-editor .md-editor__foot {
+  padding-inline: 16px !important;
+}
+.md-editor .md-input {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+/* 8) 首页搜索框聚焦时保留原有高亮，只去掉额外的外圈框 */
+.wall-search__input:focus,
+.wall-search__input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: var(--accent) !important;
+  background: var(--surface) !important;
+}

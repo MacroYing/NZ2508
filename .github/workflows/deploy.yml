@@ -33,6 +33,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Write admin credentials
+        run: node scripts/write-admin-config.mjs
+        env:
+          NZ_ADMIN_PASSWORD_HASH: ${{ secrets.NZ_ADMIN_PASSWORD_HASH }}
+          NZ_ADMIN_SIGN_KEY: ${{ secrets.NZ_ADMIN_SIGN_KEY }}
+
       - name: Set up Deno
         uses: denoland/setup-deno@v2
         with:

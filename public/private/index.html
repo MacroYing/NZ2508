@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>悄悄话 - NZ2508</title>
+    <meta name="description" content="NZ2508 悄悄话：写一句只想对 TA 说的话，只有拿到链接的人能看到。" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#fff7eb" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/logo/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/logo/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/logo/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/logo/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/sarasa-sc-regular-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/sarasa-sc-bold-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/sarasa.css" />
+    <script>
+      // Apply the saved theme before first paint so there is no light flash in dark mode.
+      (function () {
+        try {
+          var saved = localStorage.getItem('nz2508-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved;
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.dataset.theme = 'dark';
+          }
+        } catch (error) {
+          /* Private mode / disabled storage: fall back to the light theme. */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/shared/theme.css" />
+    <link rel="stylesheet" href="/shared/lingokit-ui.css" />
+    <link rel="stylesheet" href="/shared/nav.css" />
+    <link rel="stylesheet" href="/private/private.css" />
+    <script type="module" src="/shared/nav.js"></script>
+    <script type="module">
+      import('/private/private-main.js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#top">跳到主要内容</a>
+
+    <header class="nav" id="nav">
+      <div class="nav__blur" aria-hidden="true">
+        <div class="nav__blur-band nav__blur-band--4"></div>
+      </div>
+      <div class="nav__inner shell">
+        <a class="brand" href="/" aria-label="NZ2508 班徽，返回留言墙">
+          <img
+            class="brand__badge"
+            src="/logo/badge-nav.webp"
+            width="279"
+            height="160"
+            alt="NZ2508 班徽"
+            decoding="async"
+          />
+          <span class="brand__wordmark" aria-hidden="true">NZ2508</span>
+        </a>
+        <nav class="nav__tabs" aria-label="页面切换">
+          <a class="nav__tab" href="/">留言墙</a>
+          <a class="nav__tab" href="/private/" aria-current="page">悄悄话</a>
+        </nav>
+        <div class="nav__actions">
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="切换到暗色模式"
+            title="切换亮色 / 暗色模式"
+          >
+            <span class="theme-toggle__face theme-toggle__face--sun" data-icon="sun" aria-hidden="true"></span>
+            <span class="theme-toggle__face theme-toggle__face--moon" data-icon="moon" aria-hidden="true"></span>
+          </button>
+          <button
+            class="nav__menu-btn"
+            id="navMenuBtn"
+            type="button"
+            aria-label="打开导航菜单"
+            aria-expanded="false"
+            aria-controls="navMobileMenu"
+          >
+            <span class="nav__menu-line" aria-hidden="true"></span>
+            <span class="nav__menu-line" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div class="nav__mobile" id="navMobileMenu">
+        <nav class="nav__mobile-nav" aria-label="页面切换">
+          <a class="nav__mobile-link" href="/">留言墙</a>
+          <a class="nav__mobile-link" href="/private/" aria-current="page">悄悄话</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <header class="hero hero--admin" aria-labelledby="pageTitle">
+        <div class="hero__inner shell">
+          <div class="hero__copy">
+            <p class="eyebrow">
+              <span class="eyebrow__icon" data-icon="lock" aria-hidden="true"></span>
+              悄悄话
+            </p>
+            <h1 class="hero__title" id="pageTitle">悄悄话</h1>
+            <p class="hero__subtitle">NZ2508 · 2027</p>
+            <p class="hero__lead">写一句只想对 TA 说的话，只有你生成的链接能打开它。</p>
+          </div>
+          <span class="hero__year-mark" aria-hidden="true">PRIVATE</span>
+        </div>
+      </header>
+
+      <!-- 写信视图 -->
+      <section class="pvt-wrap shell" id="composeView" aria-labelledby="composeTitle">
+        <div class="pvt-card">
+          <span class="pvt-badge">
+            <span data-icon="edit" aria-hidden="true"></span>
+            悄悄话
+          </span>
+          <h2 class="pvt-title" id="composeTitle">写一条悄悄话</h2>
+          <p class="pvt-sub">悄悄话不会出现在留言墙上，也不会被任何人列表查看到，只有你生成的链接能打开它。</p>
+
+          <form class="pvt-form" id="composeForm" novalidate>
+            <div class="pvt-field">
+              <label class="pvt-label" for="senderName">你的名字</label>
+              <input
+                class="pvt-input"
+                id="senderName"
+                name="senderName"
+                type="text"
+                maxlength="24"
+                placeholder="你的名字或昵称"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="next"
+                required
+              />
+            </div>
+
+            <div class="pvt-field">
+              <span class="pvt-label" id="roleLabel">你的身份</span>
+              <div class="sort-tabs pvt-chips" role="group" aria-labelledby="roleLabel" id="roleTabs">
+                <button class="sort-tab" type="button" data-role="student" aria-pressed="true">学生</button>
+                <button class="sort-tab" type="button" data-role="teacher" aria-pressed="false">老师</button>
+                <button class="sort-tab" type="button" data-role="guest" aria-pressed="false">客串</button>
+              </div>
+            </div>
+
+            <div class="pvt-field">
+              <label class="pvt-label" for="recipientName">接收者名字</label>
+              <input
+                class="pvt-input"
+                id="recipientName"
+                name="recipientName"
+                type="text"
+                maxlength="24"
+                placeholder="要发给谁？会显示成「致 XXX」"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="next"
+                required
+              />
+            </div>
+
+            <div class="pvt-field">
+              <label class="pvt-label" for="content">悄悄话内容</label>
+              <textarea
+                id="content"
+                name="content"
+                rows="5"
+                maxlength="500"
+                placeholder="写点只想对 TA 说的话…"
+                required
+              ></textarea>
+            </div>
+
+            <div class="pvt-field">
+              <span class="pvt-label" id="ttlLabel">链接有效期</span>
+              <div class="sort-tabs pvt-chips" role="group" aria-labelledby="ttlLabel" id="ttlTabs">
+                <button class="sort-tab" type="button" data-ttl="30" aria-pressed="true">30 天</button>
+                <button class="sort-tab" type="button" data-ttl="7" aria-pressed="false">7 天</button>
+                <button class="sort-tab" type="button" data-ttl="1" aria-pressed="false">1 天</button>
+                <button class="sort-tab" type="button" data-ttl="0" aria-pressed="false">永久</button>
+              </div>
+            </div>
+
+            <p class="pvt-error" id="composeError" role="alert" hidden></p>
+
+            <button class="btn btn--primary btn--cta pvt-submit" id="composeSubmit" type="submit">
+              <span class="btn__icon btn__icon--left" data-icon="lock" aria-hidden="true"></span>
+              <span>生成悄悄话链接</span>
+              <span class="btn__icon btn__icon--right" data-icon="arrowRight" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 生成成功视图 -->
+      <section class="pvt-wrap shell" id="successView" aria-labelledby="successTitle" hidden>
+        <div class="pvt-card">
+          <span class="pvt-badge pvt-badge--ok">
+            <span data-icon="check" aria-hidden="true"></span>
+            发送成功
+          </span>
+          <h2 class="pvt-title" id="successTitle">悄悄话链接已生成</h2>
+
+          <div class="pvt-link-cards">
+            <article class="pvt-link-card">
+              <p class="pvt-link-label">
+                <span class="pvt-link-icon" data-icon="send" aria-hidden="true"></span>
+                接收者链接
+              </p>
+              <p class="pvt-link-desc" id="receiverDesc"></p>
+              <code class="pvt-url" id="receiverUrl"></code>
+              <div class="pvt-link-actions">
+                <div class="pvt-link-btns">
+                  <button class="btn btn--primary btn--small" id="copyReceiver" type="button">
+                    <span class="btn__icon" data-icon="copy" aria-hidden="true"></span>
+                    <span data-copy-label>复制</span>
+                  </button>
+                  <button class="btn btn--secondary btn--small" id="shareReceiver" type="button">
+                    <span class="btn__icon" data-icon="image" aria-hidden="true"></span>
+                    <span data-share-label>保存为图片</span>
+                  </button>
+                </div>
+                <span class="pvt-ttl" id="successTtl"></span>
+              </div>
+            </article>
+
+            <article class="pvt-link-card pvt-link-card--manager">
+              <p class="pvt-link-label pvt-link-label--manager">
+                <span class="pvt-link-icon" data-icon="bookmark" aria-hidden="true"></span>
+                发送者管理链接
+              </p>
+              <p class="pvt-link-desc">自己保存这个链接，可以查看对方是否已查看，也可以撤回这条悄悄话</p>
+              <code class="pvt-url" id="manageUrl"></code>
+              <div class="pvt-link-actions">
+                <button class="btn btn--secondary btn--small" id="copyManage" type="button">
+                  <span class="btn__icon" data-icon="copy" aria-hidden="true"></span>
+                  <span data-copy-label>复制</span>
+                </button>
+                <span class="pvt-ttl">只有你能打开，不要转发</span>
+              </div>
+            </article>
+          </div>
+
+          <p class="pvt-note">
+            <span data-icon="alert" aria-hidden="true"></span>
+            <span>接收者链接只发给对方，管理链接自己收好——拿到链接的人就能看到内容</span>
+          </p>
+
+          <div class="pvt-actions">
+            <button class="btn btn--secondary pvt-submit" id="againBtn" type="button">
+              <span class="btn__icon" data-icon="edit" aria-hidden="true"></span>
+              <span>再写一条</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 接收者查看视图 -->
+      <section class="pvt-wrap shell" id="viewSection" aria-label="查看悄悄话" hidden>
+        <div class="pvt-stage" id="viewBody"></div>
+      </section>
+
+      <!-- 发送者管理视图 -->
+      <section class="pvt-wrap shell" id="manageSection" aria-label="管理悄悄话" hidden>
+        <div class="pvt-stage" id="manageBody"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner shell">
+        <p class="footer__desc">悄悄话只保存在站点的私密数据库中，不会出现在留言墙和管理台，只有拿到专属链接的人才能打开。</p>
+        <p class="footer__copy">Copyright ©NZ2508, 2025-2027</p>
+      </div>
+    </footer>
+
+    <div class="pvt-toast-root" id="toastRoot" role="region" aria-live="polite" aria-label="操作提示"></div>
+
+    <div class="pvt-modal-layer" id="confirmLayer" hidden>
+      <div class="pvt-modal__scrim" id="confirmScrim" aria-hidden="true"></div>
+      <section
+        class="pvt-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirmTitle"
+        aria-describedby="confirmText"
+      >
+        <span class="pvt-modal__icon" id="confirmIcon" aria-hidden="true"></span>
+        <h2 class="pvt-modal__title" id="confirmTitle">确认操作</h2>
+        <p class="pvt-modal__text" id="confirmText"></p>
+        <div class="pvt-modal__actions">
+          <button class="btn btn--secondary" id="confirmCancel" type="button">取消</button>
+          <button class="btn btn--primary" id="confirmOk" type="button">确认撤回</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="pvt-modal-layer" id="shareLayer" hidden>
+      <div class="pvt-modal__scrim" id="shareScrim" aria-hidden="true"></div>
+      <section
+        class="pvt-share"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shareTitle"
+        aria-describedby="shareHint"
+      >
+        <h2 class="pvt-share__title" id="shareTitle">悄悄话分享图片</h2>
+        <p class="pvt-share__hint" id="shareHint">
+          图片里带二维码，扫一下就能打开这条悄悄话；手机上也可以长按图片保存。
+        </p>
+        <div class="pvt-share__preview" id="sharePreview">
+          <img id="shareImage" alt="带二维码的悄悄话分享图片" decoding="async" />
+        </div>
+        <div class="pvt-share__actions">
+          <a class="btn btn--primary" id="shareDownload" href="#" download="nz2508-private.png">
+            <span class="btn__icon" data-icon="download" aria-hidden="true"></span>
+            <span>下载图片</span>
+          </a>
+          <button class="btn btn--secondary" id="shareClose" type="button">关闭</button>
+        </div>
+        <p class="pvt-share__tip">
+          没有开始下载？可以长按或右键图片另存为，也可以
+          <a class="pvt-share__link" id="shareOpenTab" href="#" target="_blank" rel="noopener">在新标签页打开图片</a>
+        </p>
+      </section>
+    </div>
+
+    <noscript>
+      <div class="noscript">这个悄悄话页面需要启用 JavaScript 才能写信和打开链接。</div>
+    </noscript>
+  </body>
+</html>

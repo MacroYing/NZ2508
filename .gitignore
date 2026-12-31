@@ -10,3 +10,4 @@ __pycache__/
 qa/
 /data/
 .pnpm-store/
+/public/api/_admin_config.php

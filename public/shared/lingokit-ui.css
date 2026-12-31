@@ -1,0 +1,363 @@
+/*
+ * NZ2508 × LingoKit UI（https://github.com/shade-solutions/lingokit-ui，MIT）
+ * 把 LingoKit 的注册表组件（LingoButton / LingoCard / LingoInput 等）移植为不需要构建的纯 CSS，
+ * 并保留其设计原则：大圆角、粗描边、可按压的立体按钮、柔和阴影、清晰的焦点环。
+ * 颜色全部沿用站点已内置的 --lingo-* 暖色调色板与主题变量，不覆盖站点自身的任何令牌，
+ * 留言墙、悄悄话、管理台三端统一引用本文件。
+ */
+
+:root {
+  /* LingoKit 令牌映射：优先使用站点内置的 --lingo-*，没有的用站点主题变量兜底 */
+  --lk-green: var(--lingo-green, var(--accent));
+  --lk-green-shadow: var(--lingo-green-shadow, var(--accent-2));
+  --lk-blue: var(--lingo-blue, var(--student));
+  --lk-blue-shadow: var(--lingo-blue-shadow, var(--line-strong));
+  --lk-red: var(--lingo-red, var(--accent));
+  --lk-red-shadow: var(--lingo-red-shadow, var(--accent-2));
+  --lk-ink: var(--lingo-ink, var(--ink));
+  --lk-muted: var(--lingo-muted, var(--muted));
+  --lk-placeholder: var(--lingo-placeholder, var(--muted));
+  --lk-border: var(--lingo-border, var(--line));
+  --lk-surface: var(--lingo-surface, var(--surface));
+  --lk-surface-subtle: var(--lingo-surface-subtle, var(--surface-2));
+
+  --lk-primary: var(--accent);
+  --lk-primary-shadow: var(--accent-2);
+  --lk-primary-soft: var(--accent-soft);
+  --lk-info: var(--student);
+  --lk-info-shadow: color-mix(in oklab, var(--student), black 20%);
+  --lk-warning: var(--gold);
+  --lk-warning-soft: var(--gold-soft);
+  --lk-success: #3d8a5c;
+  --lk-success-soft: rgba(61, 138, 92, 0.12);
+
+  --lk-radius-sm: 13px;
+  --lk-radius-md: 16px;
+  --lk-radius-lg: 24px;
+}
+
+html[data-theme='dark'] {
+  --lk-success: #7cc49a;
+  --lk-success-soft: rgba(124, 196, 154, 0.14);
+}
+
+/* ---------- LingoButton：可按压的立体按钮 ---------- */
+
+.lk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.25rem;
+  border: 2px solid var(--lk-primary);
+  border-bottom-width: 4px;
+  border-bottom-color: var(--lk-primary-shadow);
+  border-radius: var(--lk-radius-md);
+  background: var(--lk-primary);
+  color: var(--on-accent);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-out), border-bottom-width 0.15s ease, border-color 0.2s ease,
+    background-color 0.2s ease, color 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lk-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.lk-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.lk-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--lk-primary-soft);
+}
+
+.lk-btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.lk-btn svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  pointer-events: none;
+}
+
+.lk-btn--secondary {
+  border-color: var(--line);
+  border-bottom-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.lk-btn--info {
+  border-color: var(--lk-info);
+  border-bottom-color: var(--lk-info-shadow);
+  background: var(--lk-info);
+  color: #fff8f1;
+}
+
+.lk-btn--warning {
+  border-color: var(--gold);
+  border-bottom-color: color-mix(in oklab, var(--gold), black 22%);
+  background: var(--lk-warning-soft);
+  color: var(--gold);
+}
+
+.lk-btn--success {
+  border-color: var(--lk-success);
+  border-bottom-color: color-mix(in oklab, var(--lk-success), black 20%);
+  background: var(--lk-success-soft);
+  color: var(--lk-success);
+}
+
+.lk-btn--ghost {
+  border-color: transparent;
+  border-bottom-color: transparent;
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.lk-btn--sm {
+  min-height: 38px;
+  padding: 0 0.9rem;
+  border-radius: var(--lk-radius-sm);
+  font-size: 13px;
+}
+
+.lk-btn--lg {
+  min-height: 54px;
+  padding: 0 1.75rem;
+  border-radius: 20px;
+  font-size: 17px;
+}
+
+.lk-btn--block {
+  width: 100%;
+}
+
+/* ---------- LingoCard：柔和圆角卡片 ---------- */
+
+.lk-card {
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: var(--lk-radius-lg);
+  background: var(--lk-surface);
+  color: var(--lk-ink);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+}
+
+.lk-card--soft {
+  border-color: transparent;
+  border-bottom-color: transparent;
+  background: var(--lk-surface-subtle);
+  box-shadow: none;
+}
+
+.lk-card--success {
+  border-color: var(--lk-success);
+  background: var(--lk-success-soft);
+}
+
+.lk-card--info {
+  border-color: var(--lk-info);
+  background: var(--student-soft);
+}
+
+.lk-card--warning {
+  border-color: var(--gold);
+  background: var(--lk-warning-soft);
+}
+
+.lk-card--flush {
+  padding: 0;
+}
+
+/* ---------- LingoInput：触感输入框 ---------- */
+
+.lk-input,
+.lk-textarea {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: 2px solid var(--lk-border);
+  border-radius: var(--lk-radius-md);
+  background: var(--lk-surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.lk-input {
+  height: 48px;
+  padding: 0 14px;
+}
+
+.lk-textarea {
+  min-height: 120px;
+  padding: 12px 14px;
+  line-height: 1.75;
+  resize: vertical;
+}
+
+.lk-input::placeholder,
+.lk-textarea::placeholder {
+  color: var(--lk-placeholder);
+  opacity: 1;
+}
+
+.lk-input:focus-visible,
+.lk-textarea:focus-visible {
+  border-color: var(--lk-primary);
+  box-shadow: 0 0 0 4px var(--lk-primary-soft);
+}
+
+/* ---------- LingoBadge / 小标签 ---------- */
+
+.lk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--lk-primary-soft);
+  color: var(--lk-primary);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.lk-badge--success {
+  background: var(--lk-success-soft);
+  color: var(--lk-success);
+}
+
+.lk-badge--warning {
+  background: var(--lk-warning-soft);
+  color: var(--lk-warning);
+}
+
+/* ---------- 全站统一：按钮规格按 LingoButton 的按压手感 ---------- */
+
+.btn {
+  border-width: 2px;
+  border-bottom-width: 4px;
+  border-radius: var(--lk-radius-md);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  transition: transform 0.15s var(--ease-out), border-bottom-width 0.15s ease, border-color 0.2s ease,
+    background-color 0.2s ease, color 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.btn--small {
+  border-radius: var(--lk-radius-sm);
+}
+
+/* Markdown 工具栏按钮统一焦点环与按压反馈 */
+.md-btn {
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s var(--ease-out), box-shadow 0.18s ease;
+}
+
+.md-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.96);
+}
+
+.md-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lk-btn,
+  .btn,
+  .md-btn {
+    transition: none;
+  }
+
+  .lk-btn:active:not(:disabled),
+  .btn:active:not(:disabled),
+  .md-btn:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ---------- Markdown 编辑器工具栏：小屏横向滑动，避免按钮被挤掉 ---------- */
+
+.md-editor .md-toolbar__group {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.md-editor .md-toolbar__group::-webkit-scrollbar {
+  display: none;
+}
+
+.md-editor .md-btn {
+  flex: none;
+}
+
+@media (max-width: 560px) {
+  .md-editor .md-toolbar__spacer {
+    display: none;
+  }
+
+  .md-editor .md-toolbar__group {
+    flex: 1 1 auto;
+  }
+}
+
+/* 共享 Markdown 编辑器（悄悄话、管理台）的输入框没有表情镜像层，
+   而主站首页编辑器的 .md-input.emoji-native 把文字设为透明由镜像层显示，
+   所以这里把不带 .emoji-native 的 .md-input 恢复为主题文字色，避免同色看不见字 */
+textarea.md-input:not(.emoji-native) {
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+}
+
+/* 链接按钮的已访问状态也跟随主题，避免暗色 / 亮色下文字颜色丢失 */
+a.btn--primary:link,
+a.btn--primary:visited,
+a.btn--cta:link,
+a.btn--cta:visited {
+  color: var(--on-accent);
+}
+
+a.btn--secondary:link,
+a.btn--secondary:visited {
+  color: var(--ink);
+}
