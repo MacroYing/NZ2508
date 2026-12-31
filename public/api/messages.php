@@ -213,8 +213,19 @@ function nz_admin_config(): array
     if (is_array($config)) {
         return $config;
     }
-    $file = __DIR__ . '/_admin_config.php';
-    if (!is_file($file)) {
+    /*
+     * Retinbox 的 PHP 云函数运行在 Serverless 环境中，工作目录是网站根目录；
+     * 官方文档明确要求引用站内文件时使用相对网站根目录的路径，不要依赖 __DIR__。
+     * 这里优先使用 "api/_admin_config.php"；本地 PHP 直接执行 / CLI 场景下再回退到 __DIR__。
+     */
+    $file = null;
+    foreach (['api/_admin_config.php', __DIR__ . '/_admin_config.php'] as $candidate) {
+        if (is_file($candidate)) {
+            $file = $candidate;
+            break;
+        }
+    }
+    if ($file === null) {
         throw new NzApiError(503, 'ADMIN_NOT_CONFIGURED', '管理员登录尚未配置，请检查部署密钥。');
     }
     if (!defined('NZ_ADMIN_CONFIG_LOADED')) {
