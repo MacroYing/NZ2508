@@ -1,0 +1,179 @@
+name: Read live Retinbox sources (temporary)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch live sources through a temporary read-only endpoint
+        env:
+          RTH_API_KEY: ${{ secrets.RTH_API_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          SYNC_PASSPHRASE: ${{ secrets.SYNC_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, hashlib, json, os, secrets, urllib.request, urllib.parse
+
+          key = os.environ['RTH_API_KEY']
+          token = os.environ['SYNC_TOKEN']
+          UA = 'Mozilla/5.0 (X11; Linux x86_64) RTHHostHelper/6.2.2'
+
+          def api(url, body=None, method=None):
+              headers = {
+                  'User-Agent': UA,
+                  'Accept': 'application/json',
+                  'Accept-Language': 'zh-CN',
+                  'Authorization': 'Bearer ' + key,
+              }
+              data = None
+              if body is not None:
+                  data = json.dumps(body).encode('utf-8')
+                  headers['Content-Type'] = 'application/json'
+              req = urllib.request.Request(url, data=data, headers=headers, method=method or ('POST' if data else 'GET'))
+              with urllib.request.urlopen(req, timeout=60) as resp:
+                  raw = resp.read()
+                  return json.loads(raw.decode('utf-8')) if raw else None
+
+          username = api('https://api.retiehe.com/backend/api-key-v2/verification?key=' + urllib.parse.quote(key))['username']
+          base = 'https://api-overseas.retiehe.com/backend'
+          domain = 'nz2508.macroying.cn'
+
+          slug = 'api/_source_sync_' + secrets.token_hex(8) + '.php'
+          token_hash = hashlib.sha256(token.encode('utf-8')).hexdigest()
+          files = [
+              'api/messages.php',
+              'api/private.php',
+              'api/messages.node.js',
+              'api/messages.py',
+              'index.html',
+              'assets/index-nQhhoAyi.css',
+              'data/annual2027.json',
+              'sitemap.xml',
+              'shared/nav.css',
+              'shared/nav.js',
+              'shared/lingokit-ui.css',
+              'shared/wall-md.js',
+              'shared/md-editor.js',
+              'shared/markdown.js',
+              'admin/index.html',
+              'admin/admin.css',
+              'admin/admin-main.js',
+              'private/index.html',
+              'private/private.css',
+              'private/private-main.js',
+              'private/qr-code.js',
+              'private/share-image.js',
+          ]
+          php = """<?php
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, max-age=0');
+$want = '__TOKEN_HASH__';
+$got = isset($_SERVER['HTTP_X_SYNC_TOKEN']) ? hash('sha256', $_SERVER['HTTP_X_SYNC_TOKEN']) : '';
+if (!hash_equals($want, $got)) { http_response_code(403); echo '{}'; exit; }
+$paths = __PATHS__;
+$out = array();
+foreach ($paths as $p) {
+  $out[$p] = is_file($p) ? base64_encode(file_get_contents($p)) : null;
+}
+$dataFiles = array();
+if (is_dir('data')) {
+  foreach (scandir('data') as $f) {
+    if ($f !== '.' && $f !== '..' && is_file('data/' . $f)) { $dataFiles[] = $f; }
+  }
+}
+echo json_encode(array('ok' => true, 'files' => $out, 'dataFiles' => $dataFiles));
+"""
+          php = php.replace('__TOKEN_HASH__', token_hash).replace('__PATHS__', json.dumps(files))
+          result = api(
+              base + '/host/site/changes',
+              {'domain': domain, 'username': username, 'changes': [
+                  {'operation': 'write', 'path': slug, 'content': php},
+              ]},
+          )
+          if result and result.get('errorLog'):
+              raise SystemExit('write returned an errorLog: ' + str(result.get('errorLog'))[:500])
+          with open('/tmp/temp_endpoint', 'w', encoding='utf-8') as f:
+              f.write(slug)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as f:
+              f.write('TEMP_ENDPOINT=' + slug + '\n')
+          print('temporary endpoint written')
+          PY
+
+          TEMP_ENDPOINT=$(cat /tmp/temp_endpoint)
+          code=000
+          for i in $(seq 1 30); do
+            code=$(curl -sS --max-time 30 -o /tmp/sources.json -w '%{http_code}' \
+              -H "Cache-Control: no-cache" \
+              -H "X-Sync-Token: $SYNC_TOKEN" \
+              "https://nz2508.macroying.cn/$TEMP_ENDPOINT" || true)
+            if [ "$code" = "200" ]; then break; fi
+            sleep 2
+          done
+          if [ "$code" != "200" ]; then echo "source endpoint unavailable: HTTP $code"; exit 1; fi
+          python3 - <<'PY'
+          import json
+          data = json.load(open('/tmp/sources.json', encoding='utf-8'))
+          files = data.get('files') or {}
+          print('source endpoint ok:', bool(data.get('ok')))
+          print('fetched files:', [k for k, v in files.items() if v is not None])
+          print('missing files:', [k for k, v in files.items() if v is None])
+          print('data directory:', sorted(data.get('dataFiles') or []))
+          PY
+          gzip -9 -c /tmp/sources.json | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+            -pass env:SYNC_PASSPHRASE -out rth-live-sources.json.gz.enc
+          openssl version
+          ls -l rth-live-sources.json.gz.enc
+
+      - name: Delete temporary endpoint
+        if: always()
+        env:
+          RTH_API_KEY: ${{ secrets.RTH_API_KEY }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse
+
+          slug = os.environ.get('TEMP_ENDPOINT') or ''
+          if not slug:
+              raise SystemExit('no temporary endpoint recorded')
+          key = os.environ['RTH_API_KEY']
+          UA = 'Mozilla/5.0 (X11; Linux x86_64) RTHHostHelper/6.2.2'
+
+          def api(url, body=None, method=None):
+              headers = {
+                  'User-Agent': UA,
+                  'Accept': 'application/json',
+                  'Accept-Language': 'zh-CN',
+                  'Authorization': 'Bearer ' + key,
+              }
+              data = None
+              if body is not None:
+                  data = json.dumps(body).encode('utf-8')
+                  headers['Content-Type'] = 'application/json'
+              req = urllib.request.Request(url, data=data, headers=headers, method=method or ('POST' if data else 'GET'))
+              with urllib.request.urlopen(req, timeout=60) as resp:
+                  raw = resp.read()
+                  return json.loads(raw.decode('utf-8')) if raw else None
+
+          username = api('https://api.retiehe.com/backend/api-key-v2/verification?key=' + urllib.parse.quote(key))['username']
+          result = api('https://api-overseas.retiehe.com/backend/host/site/changes', {
+              'domain': 'nz2508.macroying.cn',
+              'username': username,
+              'changes': [{'operation': 'delete', 'path': slug}],
+          })
+          if result and result.get('errorLog'):
+              print('delete returned an errorLog:', str(result.get('errorLog'))[:500])
+          print('temporary endpoint deleted')
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: rth-live-sources-encrypted
+          path: rth-live-sources.json.gz.enc
