@@ -1,0 +1,264 @@
+/* NZ2508 全站统一导航栏：左侧班徽，中间页面切换标签，右侧主题切换；手机端为可折叠菜单 */
+
+/* 去掉左侧的「2027 / 悄悄话 / 管理」小标签与旧版居中标题，改由中间的页面切换标签承担 */
+.nav .brand__streak {
+  display: none !important;
+}
+
+/* 折叠菜单要盖在页面内容之上 */
+.nav {
+  z-index: 300;
+}
+
+.nav .nav__title-wrap {
+  display: none !important;
+}
+
+.nav .nav__inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav__actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* ---------- 桌面端：居中分段式页面切换标签 ---------- */
+
+.nav__tabs {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: var(--shadow-sm);
+  transform: translate(-50%, -50%);
+}
+
+.nav__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 20px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.nav__tab:hover {
+  color: var(--ink);
+}
+
+.nav__tab:active {
+  transform: scale(0.96);
+}
+
+.nav__tab[aria-current='page'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-sm);
+}
+
+/* ---------- 手机端：折叠式菜单按钮与下拉面板 ---------- */
+
+.nav__menu-btn {
+  position: relative;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav__menu-btn:active {
+  transform: scale(0.95);
+}
+
+.nav__menu-line {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.3s var(--ease-spring), background-color 0.2s ease;
+}
+
+.nav__menu-line:nth-child(1) {
+  top: calc(50% - 4px);
+}
+
+.nav__menu-line:nth-child(2) {
+  top: calc(50% + 2px);
+}
+
+.nav.is-menu-open .nav__menu-btn {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.nav.is-menu-open .nav__menu-line:nth-child(1) {
+  transform: translateY(3px) rotate(45deg);
+}
+
+.nav.is-menu-open .nav__menu-line:nth-child(2) {
+  transform: translateY(-3px) rotate(-45deg);
+}
+
+.nav__mobile {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 350;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-bottom: 3px solid var(--line-strong);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px) scale(0.98);
+  transform-origin: top center;
+  transition: opacity 0.22s ease, transform 0.3s var(--ease-out), visibility 0s linear 0.3s;
+}
+
+.nav__mobile.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.22s ease, transform 0.3s var(--ease-out), visibility 0s linear 0s;
+}
+
+.nav__mobile-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+}
+
+.nav__mobile-link {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.nav__mobile-link + .nav__mobile-link {
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 14px 14px;
+}
+
+.nav__mobile-link:hover {
+  background: var(--surface-2);
+}
+
+.nav__mobile-link:active {
+  background: var(--surface-3);
+}
+
+.nav__mobile-link[aria-current='page'] {
+  color: var(--accent);
+}
+
+.nav__mobile-link[aria-current='page']::after {
+  content: '当前页面';
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .nav__tabs {
+    display: none;
+  }
+
+  .nav__menu-btn {
+    display: inline-flex;
+  }
+
+  .nav__mobile {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav__mobile,
+  .nav__mobile-link,
+  .nav__tab,
+  .nav__menu-btn,
+  .nav__menu-line {
+    transition: none;
+  }
+}
+
+/* 让已访问过的链接也跟随主题配色，避免暗色主题下导航链接变成深红/深色看不清 */
+.nav .brand:link,
+.nav .brand:visited {
+  color: var(--ink);
+}
+
+.nav__tab:link,
+.nav__tab:visited {
+  color: var(--ink-2);
+}
+
+.nav__tab[aria-current='page']:link,
+.nav__tab[aria-current='page']:visited {
+  color: var(--accent);
+}
+
+.nav__mobile-link:link,
+.nav__mobile-link:visited {
+  color: var(--ink);
+}
+
+.nav__mobile-link[aria-current='page']:link,
+.nav__mobile-link[aria-current='page']:visited {
+  color: var(--accent);
+}

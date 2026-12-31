@@ -36,6 +36,15 @@
         }
       })();
     </script>
+    <link rel="stylesheet" href="/shared/lingokit-ui.css" />
+    <link rel="stylesheet" href="/shared/nav.css" />
+    <script type="module" src="/shared/nav.js"></script>
+    <script type="module" src="/shared/wall-md.js"></script>
+    <style>
+      .quest__private {
+        margin-top: 10px;
+      }
+    </style>
   </head>
   <body>
     <a class="skip-link" href="#top">跳到主要内容</a>
@@ -61,13 +70,36 @@
         <div class="nav__title-wrap" id="navTitleWrap" aria-hidden="true">
           <span class="nav__title" id="navTitle">留言墙</span>
         </div>
-        <button
-          class="theme-toggle"
-          id="themeToggle"
-          type="button"
-          aria-label="切换到暗色模式"
-          title="切换亮色 / 暗色模式"
-        ></button>
+        <nav class="nav__tabs" aria-label="页面切换">
+          <a class="nav__tab" href="/" aria-current="page">留言墙</a>
+          <a class="nav__tab" href="/private/">悄悄话</a>
+        </nav>
+        <div class="nav__actions">
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="切换到暗色模式"
+            title="切换亮色 / 暗色模式"
+          ></button>
+          <button
+            class="nav__menu-btn"
+            id="navMenuBtn"
+            type="button"
+            aria-label="打开导航菜单"
+            aria-expanded="false"
+            aria-controls="navMobileMenu"
+          >
+            <span class="nav__menu-line" aria-hidden="true"></span>
+            <span class="nav__menu-line" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div class="nav__mobile" id="navMobileMenu">
+        <nav class="nav__mobile-nav" aria-label="页面切换">
+          <a class="nav__mobile-link" href="/" aria-current="page">留言墙</a>
+          <a class="nav__mobile-link" href="/private/">悄悄话</a>
+        </nav>
       </div>
     </header>
 
@@ -104,6 +136,9 @@
                 <span data-icon="checkCircle" aria-hidden="true"></span>
                 三步完成 · 支持 Markdown · 可点赞与回复
               </p>
+              <a class="btn btn--secondary btn--small quest__private" href="/private/">
+                写悄悄话 · 仅收发双方可见
+              </a>
             </div>
           </div>
         </div>
